@@ -9,6 +9,8 @@ import tn.esprit.autoloc.dto.MaintenanceResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.MaintenanceMapper;
 import tn.esprit.autoloc.repository.MaintenanceRepository;
+import tn.esprit.autoloc.repository.VehiculeRepository;
+
 import java.util.List;
 
 @Slf4j
@@ -17,6 +19,7 @@ import java.util.List;
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final MaintenanceRepository maintenanceRepository;
+    private final VehiculeRepository vehiculeRepository;
 
     @Override
     public List<MaintenanceResponse> retrieveAllMaintenances() {
@@ -29,7 +32,9 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Override
     public MaintenanceResponse addMaintenance(MaintenanceRequest m) {
         log.info("Ajout d'une nouvelle maintenance du {}", m.getDateDebut());
-        Maintenance saved = maintenanceRepository.save(MaintenanceMapper.toEntity(m));
+        Maintenance maintenance = MaintenanceMapper.toEntity(m);
+        affecterVehicule(maintenance, m.getIdVehicule());
+        Maintenance saved = maintenanceRepository.save(maintenance);
         log.info("Maintenance créée avec l'id {}", saved.getIdMaintenance());
         return MaintenanceMapper.toResponse(saved);
     }
@@ -41,6 +46,7 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
         existing.setDateDebut(m.getDateDebut());
         existing.setDateFin(m.getDateFin());
         existing.setDescription(m.getDescription());
+        affecterVehicule(existing, m.getIdVehicule());
         Maintenance updated = maintenanceRepository.save(existing);
         log.info("Maintenance {} mise à jour", idMaintenance);
         return MaintenanceMapper.toResponse(updated);
@@ -61,9 +67,23 @@ public class MaintenanceServiceImpl implements IMaintenanceService {
     @Override
     public List<MaintenanceResponse> addMaintenances(List<MaintenanceRequest> maintenances) {
         log.info("Ajout de {} maintenances", maintenances.size());
-        return maintenanceRepository.saveAll(maintenances.stream().map(MaintenanceMapper::toEntity).toList()).stream()
+        List<Maintenance> entities = maintenances.stream()
+                .map(m -> {
+                    Maintenance entity = MaintenanceMapper.toEntity(m);
+                    affecterVehicule(entity, m.getIdVehicule());
+                    return entity;
+                })
+                .toList();
+        return maintenanceRepository.saveAll(entities).stream()
                 .map(MaintenanceMapper::toResponse)
                 .toList();
+    }
+
+    private void affecterVehicule(Maintenance maintenance, Long idVehicule) {
+        if (idVehicule != null) {
+            maintenance.setVehicule(vehiculeRepository.findById(idVehicule)
+                    .orElseThrow(() -> new ResourceNotFoundException("Véhicule", idVehicule)));
+        }
     }
 
     private Maintenance retrieveMaintenanceEntity(Long idMaintenance) {

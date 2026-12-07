@@ -19,4 +19,5 @@ public class EmployeResponse {
     private String nom;
     private String prenom;
     private RoleEmploye role;
+    private Long idAgence;
 }

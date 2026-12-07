@@ -20,4 +20,5 @@ public class MaintenanceResponse {
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private String description;
+    private Long idVehicule;
 }

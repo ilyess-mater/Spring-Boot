@@ -9,6 +9,8 @@ import tn.esprit.autoloc.dto.AgenceResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.AgenceRepository;
+
+import java.math.BigDecimal;
 import java.util.List;
 
 @Slf4j
@@ -63,6 +65,14 @@ public class AgenceServiceImpl implements IAgenceService {
     public List<AgenceResponse> addAgences(List<AgenceRequest> agences) {
         log.info("Ajout de {} agences", agences.size());
         return agenceRepository.saveAll(agences.stream().map(AgenceMapper::toEntity).toList()).stream()
+                .map(AgenceMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<AgenceResponse> retrieveAgencesContratMontantSuperieur(BigDecimal montant) {
+        log.info("Recherche des agences ayant un contrat d'un montant supérieur à {}", montant);
+        return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant).stream()
                 .map(AgenceMapper::toResponse)
                 .toList();
     }

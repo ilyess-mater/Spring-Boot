@@ -24,6 +24,8 @@ public final class ContratMapper {
                 .dateSignature(contrat.getDateSignature())
                 .montantTotal(contrat.getMontantTotal())
                 .valide(contrat.getValide())
+                .idClient(contrat.getClient() != null ? contrat.getClient().getIdClient() : null)
+                .idReservation(contrat.getReservation() != null ? contrat.getReservation().getIdReservation() : null)
                 .build();
     }
 }

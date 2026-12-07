@@ -21,4 +21,6 @@ public class ContratResponse {
     private LocalDate dateSignature;
     private BigDecimal montantTotal;
     private Boolean valide;
+    private Long idClient;
+    private Long idReservation;
 }

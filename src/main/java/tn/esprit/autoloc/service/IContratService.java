@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import tn.esprit.autoloc.dto.ContratRequest;
 import tn.esprit.autoloc.dto.ContratResponse;
+
 import java.util.List;
 
 public interface IContratService {
@@ -11,4 +12,7 @@ public interface IContratService {
     ContratResponse retrieveContrat(Long idContrat);
     void removeContrat(Long idContrat);
     List<ContratResponse> addContrats(List<ContratRequest> contrats);
+
+    // Atelier 6 - Keyword : contrats d'un client (nom + prénom)
+    List<ContratResponse> retrieveContratsByClient(String nom, String prenom);
 }

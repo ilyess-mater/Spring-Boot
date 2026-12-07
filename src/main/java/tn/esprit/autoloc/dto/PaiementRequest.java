@@ -29,4 +29,7 @@ public class PaiementRequest {
 
     @NotNull(message = "Le mode de paiement est obligatoire (CARTE, ESPECES ou VIREMENT)")
     private ModePaiement modePaiement;
+
+    /** Réservation associée (optionnel). */
+    private Long idReservation;
 }

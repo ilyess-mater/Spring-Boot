@@ -8,7 +8,9 @@ import tn.esprit.autoloc.dto.EmployeRequest;
 import tn.esprit.autoloc.dto.EmployeResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.EmployeMapper;
+import tn.esprit.autoloc.repository.AgenceRepository;
 import tn.esprit.autoloc.repository.EmployeRepository;
+
 import java.util.List;
 
 @Slf4j
@@ -17,6 +19,7 @@ import java.util.List;
 public class EmployeServiceImpl implements IEmployeService {
 
     private final EmployeRepository employeRepository;
+    private final AgenceRepository agenceRepository;
 
     @Override
     public List<EmployeResponse> retrieveAllEmployes() {
@@ -29,7 +32,9 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public EmployeResponse addEmploye(EmployeRequest e) {
         log.info("Ajout d'un nouvel employé : {} {}", e.getPrenom(), e.getNom());
-        Employe saved = employeRepository.save(EmployeMapper.toEntity(e));
+        Employe employe = EmployeMapper.toEntity(e);
+        affecterAgence(employe, e.getIdAgence());
+        Employe saved = employeRepository.save(employe);
         log.info("Employé créé avec l'id {}", saved.getIdEmploye());
         return EmployeMapper.toResponse(saved);
     }
@@ -41,6 +46,7 @@ public class EmployeServiceImpl implements IEmployeService {
         existing.setNom(e.getNom());
         existing.setPrenom(e.getPrenom());
         existing.setRole(e.getRole());
+        affecterAgence(existing, e.getIdAgence());
         Employe updated = employeRepository.save(existing);
         log.info("Employé {} mis à jour", idEmploye);
         return EmployeMapper.toResponse(updated);
@@ -61,9 +67,23 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public List<EmployeResponse> addEmployes(List<EmployeRequest> employes) {
         log.info("Ajout de {} employés", employes.size());
-        return employeRepository.saveAll(employes.stream().map(EmployeMapper::toEntity).toList()).stream()
+        List<Employe> entities = employes.stream()
+                .map(e -> {
+                    Employe entity = EmployeMapper.toEntity(e);
+                    affecterAgence(entity, e.getIdAgence());
+                    return entity;
+                })
+                .toList();
+        return employeRepository.saveAll(entities).stream()
                 .map(EmployeMapper::toResponse)
                 .toList();
+    }
+
+    private void affecterAgence(Employe employe, Long idAgence) {
+        if (idAgence != null) {
+            employe.setAgence(agenceRepository.findById(idAgence)
+                    .orElseThrow(() -> new ResourceNotFoundException("Agence", idAgence)));
+        }
     }
 
     private Employe retrieveEmployeEntity(Long idEmploye) {

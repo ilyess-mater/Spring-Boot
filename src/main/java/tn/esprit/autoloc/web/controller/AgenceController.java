@@ -6,11 +6,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.AgenceRequest;
 import tn.esprit.autoloc.dto.AgenceResponse;
 import tn.esprit.autoloc.service.IAgenceService;
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -70,5 +72,13 @@ public class AgenceController {
     @DeleteMapping("/{id}")
     public void removeAgence(@PathVariable @Positive Long id) {
         agenceService.removeAgence(id);
+    }
+
+    @Operation(summary = "Atelier 6 Keyword — Agences avec un contrat d'un montant supérieur",
+            description = "Retourne les agences ayant au moins un contrat dont le montant total est supérieur au montant envoyé")
+    @GetMapping("/contrat-montant-superieur")
+    public List<AgenceResponse> retrieveAgencesContratMontantSuperieur(
+            @RequestParam @PositiveOrZero BigDecimal montant) {
+        return agenceService.retrieveAgencesContratMontantSuperieur(montant);
     }
 }

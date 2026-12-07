@@ -24,6 +24,7 @@ public final class MaintenanceMapper {
                 .dateDebut(maintenance.getDateDebut())
                 .dateFin(maintenance.getDateFin())
                 .description(maintenance.getDescription())
+                .idVehicule(maintenance.getVehicule() != null ? maintenance.getVehicule().getIdVehicule() : null)
                 .build();
     }
 }

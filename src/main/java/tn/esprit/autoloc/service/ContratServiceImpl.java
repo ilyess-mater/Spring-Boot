@@ -8,7 +8,10 @@ import tn.esprit.autoloc.dto.ContratRequest;
 import tn.esprit.autoloc.dto.ContratResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ContratMapper;
+import tn.esprit.autoloc.repository.ClientRepository;
 import tn.esprit.autoloc.repository.ContratRepository;
+import tn.esprit.autoloc.repository.ReservationRepository;
+
 import java.util.List;
 
 @Slf4j
@@ -17,6 +20,8 @@ import java.util.List;
 public class ContratServiceImpl implements IContratService {
 
     private final ContratRepository contratRepository;
+    private final ClientRepository clientRepository;
+    private final ReservationRepository reservationRepository;
 
     @Override
     public List<ContratResponse> retrieveAllContrats() {
@@ -29,7 +34,16 @@ public class ContratServiceImpl implements IContratService {
     @Override
     public ContratResponse addContrat(ContratRequest c) {
         log.info("Ajout d'un nouveau contrat du {}", c.getDateSignature());
-        Contrat saved = contratRepository.save(ContratMapper.toEntity(c));
+        Contrat contrat = ContratMapper.toEntity(c);
+        if (c.getIdClient() != null) {
+            contrat.setClient(clientRepository.findById(c.getIdClient())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", c.getIdClient())));
+        }
+        if (c.getIdReservation() != null) {
+            contrat.setReservation(reservationRepository.findById(c.getIdReservation())
+                    .orElseThrow(() -> new ResourceNotFoundException("Réservation", c.getIdReservation())));
+        }
+        Contrat saved = contratRepository.save(contrat);
         log.info("Contrat créé avec l'id {}", saved.getIdContrat());
         return ContratMapper.toResponse(saved);
     }
@@ -41,6 +55,14 @@ public class ContratServiceImpl implements IContratService {
         existing.setDateSignature(c.getDateSignature());
         existing.setMontantTotal(c.getMontantTotal());
         existing.setValide(c.getValide());
+        if (c.getIdClient() != null) {
+            existing.setClient(clientRepository.findById(c.getIdClient())
+                    .orElseThrow(() -> new ResourceNotFoundException("Client", c.getIdClient())));
+        }
+        if (c.getIdReservation() != null) {
+            existing.setReservation(reservationRepository.findById(c.getIdReservation())
+                    .orElseThrow(() -> new ResourceNotFoundException("Réservation", c.getIdReservation())));
+        }
         Contrat updated = contratRepository.save(existing);
         log.info("Contrat {} mis à jour", idContrat);
         return ContratMapper.toResponse(updated);
@@ -62,6 +84,14 @@ public class ContratServiceImpl implements IContratService {
     public List<ContratResponse> addContrats(List<ContratRequest> contrats) {
         log.info("Ajout de {} contrats", contrats.size());
         return contratRepository.saveAll(contrats.stream().map(ContratMapper::toEntity).toList()).stream()
+                .map(ContratMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<ContratResponse> retrieveContratsByClient(String nom, String prenom) {
+        log.info("Recherche des contrats du client {} {}", prenom, nom);
+        return contratRepository.findByClientNomAndClientPrenom(nom, prenom).stream()
                 .map(ContratMapper::toResponse)
                 .toList();
     }

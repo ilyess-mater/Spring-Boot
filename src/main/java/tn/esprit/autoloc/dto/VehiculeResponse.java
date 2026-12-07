@@ -9,6 +9,7 @@ import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** DTO de sortie d'un véhicule renvoyé par tous les endpoints. */
 @Getter
@@ -25,4 +26,6 @@ public class VehiculeResponse {
     private CategorieVehicule categorie;
     private BigDecimal tarifJournalier;
     private StatutVehicule statut;
+    private Long idAgence;
+    private List<EquipementResponse> equipements;
 }

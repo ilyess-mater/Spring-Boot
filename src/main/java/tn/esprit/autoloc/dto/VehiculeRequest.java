@@ -13,6 +13,7 @@ import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.domain.StatutVehicule;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** DTO d'entrée (création / mise à jour) d'un véhicule. */
 @Getter
@@ -43,4 +44,10 @@ public class VehiculeRequest {
 
     @NotNull(message = "Le statut est obligatoire (DISPONIBLE, LOUE ou MAINTENANCE)")
     private StatutVehicule statut;
+
+    /** Agence de rattachement (optionnel). */
+    private Long idAgence;
+
+    /** Équipements à associer (optionnel). */
+    private List<Long> equipementIds;
 }

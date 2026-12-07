@@ -26,4 +26,7 @@ public class EmployeRequest {
 
     @NotNull(message = "Le rôle est obligatoire (AGENT ou MANAGER)")
     private RoleEmploye role;
+
+    /** Agence de rattachement (optionnel). */
+    private Long idAgence;
 }

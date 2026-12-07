@@ -24,6 +24,7 @@ public final class PaiementMapper {
                 .montant(paiement.getMontant())
                 .datePaiement(paiement.getDatePaiement())
                 .modePaiement(paiement.getModePaiement())
+                .idReservation(paiement.getReservation() != null ? paiement.getReservation().getIdReservation() : null)
                 .build();
     }
 }

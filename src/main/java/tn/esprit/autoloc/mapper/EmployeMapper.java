@@ -24,6 +24,7 @@ public final class EmployeMapper {
                 .nom(employe.getNom())
                 .prenom(employe.getPrenom())
                 .role(employe.getRole())
+                .idAgence(employe.getAgence() != null ? employe.getAgence().getIdAgence() : null)
                 .build();
     }
 }

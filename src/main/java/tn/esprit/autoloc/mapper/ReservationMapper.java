@@ -23,6 +23,9 @@ public final class ReservationMapper {
                 .dateDebut(reservation.getDateDebut())
                 .dateFin(reservation.getDateFin())
                 .statut(reservation.getStatut())
+                .idClient(reservation.getClient() != null ? reservation.getClient().getIdClient() : null)
+                .idVehicule(reservation.getVehicule() != null ? reservation.getVehicule().getIdVehicule() : null)
+                .idContrat(reservation.getContrat() != null ? reservation.getContrat().getIdContrat() : null)
                 .build();
     }
 }

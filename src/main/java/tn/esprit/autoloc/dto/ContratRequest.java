@@ -28,4 +28,10 @@ public class ContratRequest {
 
     @NotNull(message = "Le statut de validation est obligatoire (true ou false)")
     private Boolean valide;
+
+    /** Client associé (optionnel). */
+    private Long idClient;
+
+    /** Réservation associée (optionnel). */
+    private Long idReservation;
 }

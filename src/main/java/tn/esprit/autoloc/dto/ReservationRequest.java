@@ -22,6 +22,12 @@ public class ReservationRequest {
     @NotNull(message = "La date de fin est obligatoire")
     private LocalDate dateFin;
 
+    /** Client associé (optionnel). */
+    private Long idClient;
+
+    /** Véhicule associé (optionnel). */
+    private Long idVehicule;
+
     /** Contrôle de saisie croisé : la date de fin doit être postérieure à la date de début. */
     @AssertTrue(message = "La date de fin doit être postérieure à la date de début")
     public boolean isPeriodeValide() {

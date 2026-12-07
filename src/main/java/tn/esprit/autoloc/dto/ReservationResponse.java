@@ -21,4 +21,7 @@ public class ReservationResponse {
     private LocalDate dateDebut;
     private LocalDate dateFin;
     private StatutReservation statut;
+    private Long idClient;
+    private Long idVehicule;
+    private Long idContrat;
 }

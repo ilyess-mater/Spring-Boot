@@ -22,4 +22,5 @@ public class PaiementResponse {
     private BigDecimal montant;
     private LocalDateTime datePaiement;
     private ModePaiement modePaiement;
+    private Long idReservation;
 }

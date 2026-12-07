@@ -9,6 +9,8 @@ import tn.esprit.autoloc.dto.PaiementResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.PaiementMapper;
 import tn.esprit.autoloc.repository.PaiementRepository;
+import tn.esprit.autoloc.repository.ReservationRepository;
+
 import java.util.List;
 
 @Slf4j
@@ -17,6 +19,7 @@ import java.util.List;
 public class PaiementServiceImpl implements IPaiementService {
 
     private final PaiementRepository paiementRepository;
+    private final ReservationRepository reservationRepository;
 
     @Override
     public List<PaiementResponse> retrieveAllPaiements() {
@@ -28,8 +31,10 @@ public class PaiementServiceImpl implements IPaiementService {
 
     @Override
     public PaiementResponse addPaiement(PaiementRequest p) {
-        log.info("Ajout d'un nouveau paiement de {} ", p.getMontant());
-        Paiement saved = paiementRepository.save(PaiementMapper.toEntity(p));
+        log.info("Ajout d'un nouveau paiement de {}", p.getMontant());
+        Paiement paiement = PaiementMapper.toEntity(p);
+        affecterReservation(paiement, p.getIdReservation());
+        Paiement saved = paiementRepository.save(paiement);
         log.info("Paiement créé avec l'id {}", saved.getIdPaiement());
         return PaiementMapper.toResponse(saved);
     }
@@ -41,6 +46,7 @@ public class PaiementServiceImpl implements IPaiementService {
         existing.setMontant(p.getMontant());
         existing.setDatePaiement(p.getDatePaiement());
         existing.setModePaiement(p.getModePaiement());
+        affecterReservation(existing, p.getIdReservation());
         Paiement updated = paiementRepository.save(existing);
         log.info("Paiement {} mis à jour", idPaiement);
         return PaiementMapper.toResponse(updated);
@@ -61,9 +67,23 @@ public class PaiementServiceImpl implements IPaiementService {
     @Override
     public List<PaiementResponse> addPaiements(List<PaiementRequest> paiements) {
         log.info("Ajout de {} paiements", paiements.size());
-        return paiementRepository.saveAll(paiements.stream().map(PaiementMapper::toEntity).toList()).stream()
+        List<Paiement> entities = paiements.stream()
+                .map(p -> {
+                    Paiement entity = PaiementMapper.toEntity(p);
+                    affecterReservation(entity, p.getIdReservation());
+                    return entity;
+                })
+                .toList();
+        return paiementRepository.saveAll(entities).stream()
                 .map(PaiementMapper::toResponse)
                 .toList();
+    }
+
+    private void affecterReservation(Paiement paiement, Long idReservation) {
+        if (idReservation != null) {
+            paiement.setReservation(reservationRepository.findById(idReservation)
+                    .orElseThrow(() -> new ResourceNotFoundException("Réservation", idReservation)));
+        }
     }
 
     private Paiement retrievePaiementEntity(Long idPaiement) {

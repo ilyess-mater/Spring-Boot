@@ -5,6 +5,7 @@ import tn.esprit.autoloc.domain.Reservation;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
@@ -15,4 +16,7 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     // ---------------------------------------------------------------------
     List<Reservation> findByClientIdClientAndVehiculeIdVehiculeAndDateFinBetweenOrderByDateFinDesc(
             Long idClient, Long idVehicule, LocalDate dateDebut, LocalDate dateFin);
+
+    // Utilisé par affecterContratAReservation : retrouve la réservation par ses dates
+    Optional<Reservation> findFirstByDateDebutAndDateFin(LocalDate dateDebut, LocalDate dateFin);
 }

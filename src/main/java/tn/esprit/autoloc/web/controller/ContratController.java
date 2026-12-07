@@ -3,13 +3,16 @@ package tn.esprit.autoloc.web.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ContratRequest;
 import tn.esprit.autoloc.dto.ContratResponse;
 import tn.esprit.autoloc.service.IContratService;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -52,5 +55,23 @@ public class ContratController {
             @RequestParam @NotBlank String nom,
             @RequestParam @NotBlank String prenom) {
         return contratService.retrieveContratsByClient(nom, prenom);
+    }
+
+    @Operation(summary = "Atelier 7 Affectations — Affecter un contrat à une réservation",
+            description = "Crée (ou met à jour) le contrat de la réservation identifiée par ses dates de début et de fin")
+    @PostMapping("/affecter")
+    public ContratResponse affecterContratAReservation(
+            @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateSignature,
+            @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
+    }
+
+    @Operation(summary = "Atelier 7 JPQL — Contrats arrivant à échéance sous N heures",
+            description = "Retourne les contrats dont la réservation se termine dans les N prochaines heures")
+    @GetMapping("/echeance")
+    public List<ContratResponse> retrieveContratsArrivantAecheance(
+            @RequestParam(defaultValue = "48") @Positive int heures) {
+        return contratService.retrieveContratsArrivantAecheance(heures);
     }
 }

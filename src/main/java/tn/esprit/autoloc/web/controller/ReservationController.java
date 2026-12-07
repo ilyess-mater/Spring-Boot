@@ -2,6 +2,7 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ReservationRequest;
 import tn.esprit.autoloc.dto.ReservationResponse;
+import tn.esprit.autoloc.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.service.IReservationService;
 
 import java.time.LocalDate;
@@ -56,5 +58,23 @@ public class ReservationController {
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
             @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return reservationService.rechercherReservations(idClient, idVehicule, dateDebut, dateFin);
+    }
+
+    @Operation(summary = "Atelier 7 Affectations — Affecter une réservation à un client",
+            description = "Affecte la réservation à un client recherché par nom et prénom")
+    @PutMapping("/{id}/client")
+    public ReservationResponse affecterReservationAClient(
+            @PathVariable @Positive Long id,
+            @RequestParam @NotBlank String nom,
+            @RequestParam @NotBlank String prenom) {
+        return reservationService.affecterReservationAClient(id, nom, prenom);
+    }
+
+    @Operation(summary = "Atelier 7 Affectations — Créer une réservation et son contrat associé",
+            description = "Crée une réservation et le contrat qui lui est associé à partir du JSON envoyé")
+    @PostMapping("/avec-contrat")
+    public ReservationResponse creerReservationEtContratAssocie(
+            @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
+        return reservationService.creerReservationEtContratAssocie(requestDTO);
     }
 }

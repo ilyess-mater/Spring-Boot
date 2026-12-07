@@ -2,13 +2,16 @@ package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.dto.ClientRequest;
 import tn.esprit.autoloc.dto.ClientResponse;
+import tn.esprit.autoloc.dto.TopClientResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.ClientRepository;
+
 import java.util.List;
 
 @Slf4j
@@ -67,6 +70,12 @@ public class ClientServiceImpl implements IClientService {
         return clientRepository.saveAll(clients.stream().map(ClientMapper::toEntity).toList()).stream()
                 .map(ClientMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public List<TopClientResponse> top5ClientsParReservations() {
+        log.info("Recherche du top 5 des clients par nombre de réservations");
+        return clientRepository.findTopClientsParReservations(PageRequest.of(0, 5));
     }
 
     private Client retrieveClientEntity(Long idClient) {

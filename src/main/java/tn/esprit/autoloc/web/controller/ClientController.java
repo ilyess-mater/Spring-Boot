@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.ClientRequest;
 import tn.esprit.autoloc.dto.ClientResponse;
+import tn.esprit.autoloc.dto.TopClientResponse;
 import tn.esprit.autoloc.service.IClientService;
 import java.util.List;
 
@@ -70,5 +71,12 @@ public class ClientController {
     @DeleteMapping("/{id}")
     public void removeClient(@PathVariable @Positive Long id) {
         clientService.removeClient(id);
+    }
+
+    @Operation(summary = "Atelier 7 JPQL — Top 5 des clients",
+            description = "Retourne les 5 clients ayant le plus de réservations")
+    @GetMapping("/top5")
+    public List<TopClientResponse> top5ClientsParReservations() {
+        return clientService.top5ClientsParReservations();
     }
 }

@@ -5,12 +5,18 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.autoloc.domain.CategorieVehicule;
 import tn.esprit.autoloc.dto.VehiculeRequest;
 import tn.esprit.autoloc.dto.VehiculeResponse;
 import tn.esprit.autoloc.service.IVehiculeService;
+
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -70,5 +76,34 @@ public class VehiculeController {
     @DeleteMapping("/{id}")
     public void removeVehicule(@PathVariable @Positive Long id) {
         vehiculeService.removeVehicule(id);
+    }
+
+    @Operation(summary = "Atelier 7 JPQL — Véhicules disponibles",
+            description = "Véhicules disponibles pour une ville, une catégorie et une période, en excluant ceux ayant une réservation chevauchante")
+    @GetMapping("/disponibles")
+    public List<VehiculeResponse> vehiculesDisponibles(
+            @RequestParam @NotBlank String ville,
+            @RequestParam @NotNull CategorieVehicule categorie,
+            @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @RequestParam @NotNull @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.vehiculesDisponibles(ville, categorie, dateDebut, dateFin);
+    }
+
+    @Operation(summary = "Atelier 7 Affectations — Affecter un véhicule à un équipement",
+            description = "Ajoute l'équipement au véhicule (relation ManyToMany)")
+    @PutMapping("/{id}/equipements/{idEquipement}")
+    public VehiculeResponse affecterVehiculeAEquipement(
+            @PathVariable @Positive Long id,
+            @PathVariable @Positive Long idEquipement) {
+        return vehiculeService.affecterVehiculeAEquipement(id, idEquipement);
+    }
+
+    @Operation(summary = "Atelier 7 Affectations — Affecter une maintenance à un véhicule",
+            description = "Crée une maintenance (description) et l'affecte au véhicule identifié par son immatriculation")
+    @PutMapping("/maintenance")
+    public VehiculeResponse affecterMaintenanceAVehicule(
+            @RequestParam @NotBlank String description,
+            @RequestParam @NotBlank String immatriculation) {
+        return vehiculeService.affecterMaintenanceAVehicule(description, immatriculation);
     }
 }

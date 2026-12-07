@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.dto.AgenceRequest;
 import tn.esprit.autoloc.dto.AgenceResponse;
+import tn.esprit.autoloc.dto.ChiffreAffairesResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.AgenceMapper;
 import tn.esprit.autoloc.repository.AgenceRepository;
+import tn.esprit.autoloc.repository.ContratRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -19,6 +21,7 @@ import java.util.List;
 public class AgenceServiceImpl implements IAgenceService {
 
     private final AgenceRepository agenceRepository;
+    private final ContratRepository contratRepository;
 
     @Override
     public List<AgenceResponse> retrieveAllAgences() {
@@ -75,6 +78,12 @@ public class AgenceServiceImpl implements IAgenceService {
         return agenceRepository.findDistinctByVehiculesReservationsContratMontantTotalGreaterThan(montant).stream()
                 .map(AgenceMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public List<ChiffreAffairesResponse> chiffreAffairesParAgence() {
+        log.info("Calcul du chiffre d'affaires par agence");
+        return contratRepository.chiffreAffairesParAgence();
     }
 
     private Agence retrieveAgenceEntity(Long idAgence) {

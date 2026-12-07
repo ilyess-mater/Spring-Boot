@@ -3,7 +3,9 @@ package tn.esprit.autoloc.service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
+import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.dto.ContratRequest;
 import tn.esprit.autoloc.dto.ContratResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
@@ -12,6 +14,9 @@ import tn.esprit.autoloc.repository.ClientRepository;
 import tn.esprit.autoloc.repository.ContratRepository;
 import tn.esprit.autoloc.repository.ReservationRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Slf4j
@@ -94,6 +99,45 @@ public class ContratServiceImpl implements IContratService {
         return contratRepository.findByClientNomAndClientPrenom(nom, prenom).stream()
                 .map(ContratMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public ContratResponse affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
+        log.info("Affectation d'un contrat à la réservation du {} au {}", dateDebut, dateFin);
+        Reservation reservation = reservationRepository.findFirstByDateDebutAndDateFin(dateDebut, dateFin)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Réservation introuvable pour la période " + dateDebut + " -> " + dateFin));
+
+        Contrat contrat = reservation.getContrat() != null ? reservation.getContrat() : new Contrat();
+        contrat.setDateSignature(dateSignature);
+        contrat.setValide(Boolean.TRUE);
+        contrat.setClient(reservation.getClient());
+        contrat.setReservation(reservation);
+        if (reservation.getVehicule() != null) {
+            contrat.setMontantTotal(calculerMontant(reservation));
+        }
+
+        Contrat saved = contratRepository.save(contrat);
+        log.info("Contrat {} affecté à la réservation {}", saved.getIdContrat(), reservation.getIdReservation());
+        return ContratMapper.toResponse(saved);
+    }
+
+    @Override
+    public List<ContratResponse> retrieveContratsArrivantAecheance(int heures) {
+        LocalDate aujourdhui = LocalDate.now();
+        long jours = Math.max(1, (heures + 23) / 24);
+        LocalDate limite = aujourdhui.plusDays(jours);
+        log.info("Recherche des contrats arrivant à échéance sous {} heures (jusqu'au {})", heures, limite);
+        return contratRepository.findContratsArrivantAecheance(aujourdhui, limite).stream()
+                .map(ContratMapper::toResponse)
+                .toList();
+    }
+
+    /** Montant = tarif journalier du véhicule x nombre de jours de la réservation (minimum 1 jour). */
+    private BigDecimal calculerMontant(Reservation reservation) {
+        long jours = Math.max(1, ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin()));
+        return reservation.getVehicule().getTarifJournalier().multiply(BigDecimal.valueOf(jours));
     }
 
     private Contrat retrieveContratEntity(Long idContrat) {

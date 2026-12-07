@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.autoloc.dto.AgenceRequest;
 import tn.esprit.autoloc.dto.AgenceResponse;
+import tn.esprit.autoloc.dto.ChiffreAffairesResponse;
 import tn.esprit.autoloc.service.IAgenceService;
 import java.math.BigDecimal;
 import java.util.List;
@@ -80,5 +81,12 @@ public class AgenceController {
     public List<AgenceResponse> retrieveAgencesContratMontantSuperieur(
             @RequestParam @PositiveOrZero BigDecimal montant) {
         return agenceService.retrieveAgencesContratMontantSuperieur(montant);
+    }
+
+    @Operation(summary = "Atelier 7 JPQL — Chiffre d'affaires par agence",
+            description = "Somme des montants des contrats liés aux véhicules de chaque agence")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesResponse> chiffreAffairesParAgence() {
+        return agenceService.chiffreAffairesParAgence();
     }
 }
